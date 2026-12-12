@@ -1,0 +1,11 @@
+{
+  "name": "micromanage",
+  "version": "0.1.0",
+  "description": "Requirement gate: interrogate the task until the ledger closes, then let the agent work.",
+  "author": {
+    "name": "micromanage"
+  },
+  "license": "MIT",
+  "keywords": ["requirements", "gate", "agents", "guardrail"],
+  "hooks": "./hooks/hooks.json"
+}

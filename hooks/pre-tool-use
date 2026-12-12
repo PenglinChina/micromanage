@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Claude Code PreToolUse：账本没关就 deny（exit 2 + stderr 会回到模型）。
+# 判定全部交给 src/cli.js check --gate，这里只负责找到项目根。
+set -u
+
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "$DIR/.." && pwd)"
+CLI="$ROOT/src/cli.js"
+
+if [ ! -f "$CLI" ]; then
+  echo "[micromanage] 找不到 $CLI，本次跳过门禁" >&2
+  exit 0
+fi
+if ! command -v node >/dev/null 2>&1; then
+  echo "[micromanage] 找不到 node，本次跳过门禁（fail-open）" >&2
+  exit 0
+fi
+
+# 从 payload 里取 cwd；取不到就用当前目录。读不到 stdin 不能挂住。
+PAYLOAD=""
+if [ ! -t 0 ]; then
+  PAYLOAD="$(cat || true)"
+fi
+
+CWD=""
+if [ -n "$PAYLOAD" ]; then
+  CWD="$(printf '%s' "$PAYLOAD" | node -e '
+let s = "";
+process.stdin.on("data", (d) => (s += d));
+process.stdin.on("end", () => {
+  try {
+    const p = JSON.parse(s);
+    process.stdout.write(p.cwd || (p.tool_input && p.tool_input.cwd) || "");
+  } catch {}
+});
+' 2>/dev/null || true)"
+fi
+[ -n "$CWD" ] || CWD="$PWD"
+cd "$CWD" 2>/dev/null || exit 0
+
+node "$CLI" check --gate
+exit $?

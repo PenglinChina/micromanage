@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Claude Code SessionStart：把协议注入会话上下文。
+# 只依赖 node + 插件目录里的 SKILL.md；缺任何一个都安静退出，不打断会话。
+set -u
+
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "$DIR/.." && pwd)"
+SKILL="$ROOT/skills/micromanage/SKILL.md"
+
+[ -f "$SKILL" ] || exit 0
+command -v node >/dev/null 2>&1 || exit 0
+
+node -e '
+const fs = require("fs");
+const body = fs.readFileSync(process.argv[1], "utf8");
+const preamble =
+  "你已经装了 micromanage（需求闸门）。任何非平凡的任务，在动手写任何东西之前先走它的协议：\n" +
+  "mm status → mm init → 侦察 → 提问 → mm check → mm render → mm confirm。\n" +
+  "门禁没开就不要写文件；读取与侦察不受限。协议全文如下：\n\n";
+process.stdout.write(
+  JSON.stringify({
+    hookSpecificOutput: {
+      hookEventName: "SessionStart",
+      additionalContext: "<EXTREMELY_IMPORTANT>\n" + preamble + body + "\n</EXTREMELY_IMPORTANT>",
+    },
+  }),
+);
+' "$SKILL"

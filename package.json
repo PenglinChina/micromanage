@@ -1,0 +1,46 @@
+{
+  "name": "micromanage",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Requirement gate for coding agents: interrogate the task until the ledger closes, then let the agent work.",
+  "license": "MIT",
+  "bin": {
+    "mm": "src/cli.js"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src",
+    "skills",
+    "hooks",
+    ".claude-plugin",
+    "index.js",
+    "cordis.patch.yml",
+    "README.md",
+    "DESIGN.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "engines": {
+    "node": ">=18.19.0"
+  },
+  "scripts": {
+    "test": "node tests/run.mjs",
+    "smoke": "node src/cli.js doctor"
+  },
+  "keywords": [
+    "requirements",
+    "gate",
+    "agents",
+    "harness",
+    "skill",
+    "guardrail",
+    "dsh"
+  ]
+}
